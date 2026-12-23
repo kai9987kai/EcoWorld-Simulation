@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.woff binary
+*.csv -text
+src/fonts/OFL.txt -text

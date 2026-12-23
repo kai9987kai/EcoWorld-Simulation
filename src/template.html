@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9fcf6">
+<title>Virtual Eco-World • Regenerative Systems Lab</title>
+<style>
+/*INLINE_STYLES*/
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><canvas class="pixel" data-art="logo" width="48" height="48" aria-hidden="true"></canvas><h1>Virtual Eco-World</h1></div>
+ <div class="line brandLine"></div>
+ <label class="picker scenario"><i data-icon="world"></i><span id="scenarioLabel">Balanced world</span><i data-icon="down"></i><select id="scenarioSelect" aria-label="Scenario"></select></label>
+ <div class="time"><i data-icon="sun"></i><b id="yearBadge">Year 0.0</b><span class="sep">·</span><span id="season">Spring</span></div>
+ <div class="playback">
+  <button id="pauseButton" class="primary square" title="Pause (Space)" aria-label="Pause"></button>
+  <button id="step" class="square" data-icon="step" title="Advance one tick (.)" aria-label="Advance one tick"></button>
+  <div id="speeds" role="group" aria-label="Playback speed"></div>
+ </div>
+ <div class="files"><div class="line"></div><button id="saves" class="sub" aria-label="Save and load" title="Save, open or reset a world"><i data-icon="save"></i><span>Save</span></button><button id="help" class="square" aria-label="Field guide" title="Field guide (?)" data-icon="help"></button></div>
+</header>
+<main id="app">
+ <section id="worldShell" aria-label="Eco-world simulation">
+  <canvas id="ecoWorld" tabindex="0" aria-label="Interactive habitat map. Move with the arrow keys. Enter applies the selected brush. Press I to inspect."></canvas>
+  <div id="hud"></div>
+  <div id="leftTools">
+   <button id="layerButton" class="float" aria-expanded="false" aria-controls="layers"><i data-icon="layers"></i><span id="layerLabel">Layers</span><i data-icon="down"></i></button>
+   <div class="float group"><button id="undo" aria-label="Undo" title="Undo intervention and rewind (Ctrl+Z)" data-icon="undo"></button><button id="redo" aria-label="Redo" title="Redo (Ctrl+Y)" data-icon="redo"></button></div>
+  </div>
+  <div id="layers" class="float" hidden>
+    <div class="row"><h3>Map layers</h3><button class="square" data-icon="x" id="closeLayer" aria-label="Close layers"></button></div>
+    <div id="layerChoices"></div>
+    <label><input type="checkbox" id="grid">Tile grid</label><label><input type="checkbox" id="overview">Minimap</label><label><input type="checkbox" id="clouds" checked>Clouds</label><label><input type="checkbox" id="motion" checked>Animate wildlife</label><label><input type="checkbox" id="dusk">Night view</label>
+    <button id="capture" class="sub wide"><i data-icon="camera"></i>Save map as PNG</button>
+  </div>
+  <div id="legend" class="float" hidden></div>
+  <div id="rightTools">
+   <button id="focusWorld" class="float square" title="Focus map (F)" aria-label="Focus map" data-icon="expand"></button>
+   <button id="pan" class="float square" title="Move map (H)" aria-label="Pan map" data-icon="hand"></button>
+   <div class="float group"><button id="zoomIn" aria-label="Zoom in" title="Zoom in (+)" data-icon="plus"></button><button id="zoomValue" title="Reset view (0)" aria-label="Reset zoom and pan">100%</button><button id="zoomOut" title="Zoom out (-)" aria-label="Zoom out" data-icon="minus"></button></div>
+  </div>
+  <div id="mini" class="float" hidden><canvas id="miniMap" width="272" height="176" aria-label="Habitat overview"></canvas><div id="miniStats"></div></div>
+  <div id="inspector" hidden class="float"></div>
+  <div id="brushTip" hidden></div>
+  <div id="dock" class="float" role="group" aria-label="Intervention tools"></div>
+ </section>
+ <aside aria-label="Control deck">
+  <nav aria-label="World panels" id="tabs">
+    <button data-tab="manage" aria-controls="manage"><i data-icon="sliders"></i>Controls</button>
+    <button data-tab="insights" aria-controls="insights"><i data-icon="chart"></i>Insights</button>
+    <button data-tab="lab" aria-controls="lab"><i data-icon="flask"></i>Lab</button>
+  </nav>
+  <div id="panel">
+   <section id="manage">
+    <div id="budget"><div><small>Restoration budget</small><div class="inline"><canvas data-art="coins" class="pixel" width="48" height="48"></canvas><strong id="budgetValue">120</strong> credits</div></div><canvas data-art="grove" class="pixel"></canvas></div>
+    <section><div class="row"><h2>Ecosystem</h2><span class="chip" id="statusBadge"></span></div>
+     <div id="resources"></div>
+     <div class="two"><button id="corridor" class="mint" title="Connect habitat patches for 18 credits"><i data-icon="sprout"></i>Green corridor</button><button id="rewild" class="mint" title="Create up to 16 new habitat tiles for 22 credits"><i data-icon="leaf"></i>Rewild</button></div>
+    </section>
+    <section><div class="row"><h2>Policies</h2><button class="info" id="policyGuide" data-icon="info" aria-label="How policies work"></button></div><div id="policies"></div></section>
+    <section><div class="row"><h2>Eco-planner</h2><i data-icon="spark"></i></div><div class="soft" id="advice"><strong id="suggestion"></strong><p id="reason"></p><div class="two"><button id="actPlan" class="primary">Suggest &amp; act</button><button id="testPlan" class="sub">Compare</button></div></div><div id="advisor"></div></section>
+    <section><div class="row"><h2>Events</h2><button data-goto="lab" class="link">All events <i data-icon="right"></i></button></div><div class="two"><button id="randomEvent" class="sub">Random event</button><button id="stress" class="sub">Stress test</button></div><div id="recent"></div></section>
+   </section>
+   <section id="insights" hidden>
+     <section><div class="row"><h2>Live telemetry</h2><span id="weatherBadge"></span></div><div id="telemetry"></div></section>
+     <section><div class="row"><h2>Trends</h2><button class="link" id="csvLive"><i data-icon="download"></i>CSV</button></div><canvas class="graph" id="trendChart" aria-label="Trends in ecosystem indicators" role="img"></canvas><div id="trendKeys"></div><p id="trendHint"></p></section>
+     <section><div class="row"><h2>Species guilds</h2><span>Food web</span></div><div id="species"></div><canvas id="webChart" class="graph tall" role="img" aria-label="Species interactions"></canvas></section>
+     <section><h2>Ecosystem services</h2><canvas class="graph tall" id="servicesChart" role="img" aria-label="Ecosystem service scores"></canvas></section>
+     <section><h2>Boundary pressure</h2><p>Higher values mean greater stress.</p><div id="boundaries"></div></section>
+     <section><div class="row"><h2>Missions</h2><span class="chip" id="goalCount"></span></div><div id="missions"></div></section>
+   </section>
+   <section id="lab" hidden>
+     <section><div class="row"><h2>Compare futures</h2><i data-icon="swap"></i></div>
+     <p>Run two copies of this world with the same random draws. Apply one change to the second copy.</p>
+     <label>Intervention<select id="strategy"></select></label>
+     <div id="planDetail" class="soft"></div>
+     <label>Time horizon<select id="horizon"><option value="1">1 year</option><option value="5" selected>5 years</option><option value="10">10 years</option><option value="25">25 years</option><option value="50">50 years</option></select></label>
+     <label class="check"><input type="checkbox" id="shock">Stress both worlds after 6 months</label>
+     <button class="primary wide" id="forecast"><i data-icon="flask"></i>Run comparison</button>
+     <details id="rankArea"><summary>Rank options by goal</summary>
+      <label>Goal<select id="objective"></select></label>
+      <p>Compare all eligible actions against the same baseline, horizon and stress setting. Ranking uses the final score.</p>
+      <button id="rank" class="mint wide">Rank interventions</button>
+      <div id="rankList"></div></details>
+     <div id="forecastResult" hidden>
+      <div class="row"><h3 id="resultTitle">Outcomes</h3><button class="link" id="csvDuel"><i data-icon="download"></i>CSV</button></div>
+      <p id="resultNote"></p><select id="duelMetric" aria-label="Comparison plot"></select>
+      <canvas id="duelChart" class="graph" role="img" aria-label="Comparative time series"></canvas>
+      <div class="keys"><span>Baseline</span><span>Intervention</span></div>
+      <div id="outcomes"></div>
+      <button class="mint wide" id="applyForecast">Apply to live world</button><p id="applyNote"></p>
+     </div></section>
+     <section><h2>Event simulator</h2><label>Disturbance or boost<select id="eventChoice"></select></label>
+     <div class="two"><button class="sub" id="inject">Trigger event</button><button class="sub" id="compound">Stress test</button></div><p>The stress test applies a heatwave, storm and drought together.</p></section>
+     <section><div class="row"><h2>World setup</h2><span id="seedLabel"></span></div>
+      <label>New world seed<input type="number" min="0" max="4294967295" step="1" id="seed" value="4281"></label>
+      <label>Terrain<select id="layout"><option value="valley">River valley</option><option value="classic">Classic coastline</option></select></label>
+      <label>Starting scenario<select id="startScenario"></select></label>
+      <div class="two"><button id="newWorld" class="sub">Start new world</button><button id="reset" class="sub">Reset baseline</button></div><p>Reset restores the balanced world with seed 4281. Undo returns to the previous run.</p></section>
+     <section id="logArea"><div class="row"><h2>Event log</h2><button id="saveLog" class="link"><i data-icon="download"></i>Text</button></div><div id="eventLog"></div></section>
+   </section>
+  </div>
+ </aside>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle"></h2><button id="close" class="square" data-icon="x" aria-label="Close"></button></div><div id="body"></div></dialog>
+<noscript>Enable JavaScript to run this simulation.</noscript>
+<script>
+'use strict';
+/*INLINE_SCRIPT*/
+</script>
+</body>
+</html>

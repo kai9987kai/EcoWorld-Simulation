@@ -1,467 +1,105 @@
-# Virtual Eco-World — Regenerative Systems Lab
+# Virtual Eco-World 3
 
-An advanced single-file browser simulation for exploring ecosystem resilience, biodiversity, climate stress, pollution, habitat restoration, and nature-based solutions.
+Plant forests, reconnect habitats and measure how a river valley responds to pollution, climate shocks and restoration. Compare two copies of the same world or rank interventions by a goal such as water quality or resilience.
 
-Virtual Eco-World began as a simple canvas project with trees, factories, fish, air quality, and speed controls. It has now been expanded into a richer interactive systems lab with spatial habitats, live ecosystem telemetry, policy levers, AI-style intervention planning, food-web visualisation, early-warning signals, and restoration missions.
+**[Download the standalone simulation](https://raw.githubusercontent.com/kai9987kai/EcoWorld-Simulation/main/Main.html)** and open it in a modern browser. If the browser displays the source, use **Save as** and keep the HTML extension. The simulation runs offline with no installation, server or API key.
 
----
+[Main.html](Main.html) and [index.html](index.html) contain the same self-contained app. The default map is a river valley. For the original starting landscape with the new mechanics, choose **Lab → World setup → Classic coastline**. The [original v2 simulation](v2/Main.html) and its [guide](v2/README.md) are preserved for comparison.
 
-## Overview
+## First experiment
 
-**Virtual Eco-World** is an educational environmental simulation built with plain **HTML, CSS, and JavaScript**. It runs entirely in the browser with no build step and no external dependencies.
+1. Pause the valley. Select **Lab** and choose **Energy transition**.
+2. Select a five-year horizon and check **Stress both worlds after 6 months**. Run the comparison.
+3. Try the air, water, biodiversity and resilience plots. The dashed line is the continuation of your current policies. The solid line adds filters and carbon pricing.
+4. Open **Rank options by goal** to compare each eligible intervention and the unchanged control. Choose a row to inspect it.
+5. Apply the starting intervention, or resume the simulation unchanged. If you edit or advance the world, run the comparison again to apply it.
 
-The simulation lets users experiment with how different environmental pressures and restoration strategies affect a virtual ecosystem. Users can add factories, plant trees, restore wetlands, deploy cleanup drones, transition to renewable energy, protect habitat, trigger climate events, and watch the system respond over time.
+For the exact tick-zero example run `node src/example.js` in this directory. It writes [src/comparison.csv](src/comparison.csv) containing 242 rows of model outputs plus the header. This example uses the balanced valley, seed 4281, year 0, both branches receiving the compound shock at tick 12, and a final tick of 120. The simulator runs as soon as the HTML opens, so a manual run may start at a later tick.
 
-The project is designed for:
+| Simulated indicator | Baseline at year 5 | Filters and carbon price | Difference in points |
+|---|---:|---:|---:|
+| Air quality | 75.335 | 97.762 | +22.427 |
+| Water quality | 66.022 | 89.112 | +23.091 |
+| Biodiversity | 64.775 | 75.736 | +10.961 |
+| Resilience | 67.579 | 78.644 | +11.065 |
+| Services | 65.965 | 71.638 | +5.674 |
+| Tipping risk | 25.953 | 9.481 | −16.471 |
+| Pollution | 30.429 | 4.729 | −25.699 |
 
-* environmental education
-* interactive science demos
-* classroom activities
-* climate and biodiversity awareness
-* creative coding experiments
-* systems-thinking prototypes
+Differences use the unrounded samples. This is a deterministic simulation experiment. The parameters are illustrative. The numbers do not estimate effects in a real ecosystem.
 
----
+## Playing and exploring
 
-## Features
+- Click or drag a brush over the map. A stroke targets a tile at most once. The shortcuts 1 through 9 match the dock from left to right. Inspect a cell with I and click, or use arrow keys and Enter. Choose an indicator card to open the corresponding Insights section.
+- Wheel or pinch to zoom. Use H, right-drag or Shift-drag to move the camera. Use 0 to recenter, F to hide the dock and switch to map focus, or Escape to return. Layers contains the minimap, grid, local indicators, night view and PNG export.
+- Space pauses or resumes. The period key advances one tick and pauses. The 1×, 5×, 10× and 25× settings target model ticks per second. A year contains 24 ticks. Closing the tab ends the session, so export or save first.
+- Use Ctrl or Cmd with Z for undo. Use Ctrl or Cmd with Y, or Shift with Z, to redo. The last 32 intervention checkpoints include time and budget. Undo rewinds the simulation and pauses at the restored tick.
+- The right panel has controls, live measurements and a lab for experiments. Scroll within the current section on desktop. Phone layouts place controls below the map.
+- The scenario selector changes development, succession, fish recruitment and weather pressure in the existing run. Choosing the coastal scenario can turn shoreline water into marsh. Lab → World setup starts a new run from a seed and terrain. Reset baseline starts the default balanced valley.
+- Nine events can be selected explicitly or drawn at random. The stress test applies heatwave, storm and drought in sequence at the same model tick. During normal simulation, the wildfire threshold, low diversity, algae and weather can trigger additional events.
 
-### Original Core Features
+## Compatibility and behaviour changes
 
-The original project features are preserved and expanded:
+- The original 34 × 22 data grid, six scenarios, six original brushes, twelve resource controls, four policy switches, corridor, rewilding, planner, stress test, missions, services, guilds, risk indicators, event log and snapshot text workflow are available. The exposed control function names remain available to browser scripts.
+- The new default is a mixed river valley with three factories and four clean energy sites. **Classic coastline** uses the original wave-shaped shoreline, forest and wetland placement probabilities, and starting air, water, biodiversity, resilience and population values. It uses the updated simulation. The initial tile draw is seeded.
+- Counts retain the original 12 equivalent trees per forest tile and 6 per restored tile. Sprites are illustrative and can overhang the tile. The ground contact of a building marks its cell. Paths, houses, bridge, sailboat and clouds are scenery. Toggle the grid or habitats layer to see the exact tile geometry.
+- Controls now enforce affordability consistently. The tree stepper uses the same 2-credit price as the brush. The drone cap is 18. Blank removals leave the world intact. The citizen science grant pays once. Direct painting can replace water or a building and erasing returns a tile to grassland. Protected habitat blocks industry on habitat and water.
+- A forest tile costs 2 credits, wetland 5, clean energy 6, cleanup 4, restoration 3 and water 3. Building a factory, changing fish stock and clearing land have no upfront price. A corridor costs 18 and rewilding costs 22. Income depends on services, industry and citizen science.
+- Load an original unversioned snapshot by opening **Save** and using **Open JSON** or pasting the JSON and choosing **Import**. The importer accepts v2 at its original grid size. It preserves the grid, policies, populations, tick, scenario, tool and speed, rederives scores, caps budget at 999 and starts a new history with seed 4281. The old random generator and omitted history cannot be recovered. V3 snapshots store the state once, including the log and history. New saves are intended for v3.
+- The single local checkpoint depends on browser storage access and file origin. Download JSON to move a world or keep more than one checkpoint. View preferences, unsaved comparisons, undo stacks and animation phases are transient. The previous world remains undoable after a successful load or reset within the same session.
+- History retains 720 samples, one per tick, and the event log retains 100 entries. CSV history uses raw pollution, so higher indicates more pollution. Comparison CSV includes both branches and their setup, with flags for the initial policies. For exact reproduction from an edited world, also save its starting JSON.
 
-* Add or remove **trees**
-* Add or remove **factories**
-* Add or remove **fish**
-* Track **air quality**
-* Switch simulation speed between multiple levels
-* Watch the world update live on a canvas
+## Model notes
 
----
+The model separates simulation time from rendering. Random draws depend on the seed, tick and channel. A brush or redraw cannot consume the next weather draw. Two forecasts start from clones of the same live state. They share the random draws, even when a change triggers a different event or changes which tile is eligible. The forecast stage validates every action in a bundle before it can modify the live world. The comparison keeps a single trajectory per branch. Rankings sort by the final selected indicator, minimising pollution and risk, maximising the others, and breaking exact ties by net price. They do not account for unmodelled costs, uncertainty or every possible action sequence.
 
-## New Advanced Features
+The grid updates local pollution from the old neighbourhood into a separate buffer. Heat, moisture, runoff and habitat quality feed regional scores. Eight-neighbour connected components determine patch count and the size of the largest patch. The connectivity index combines 70% linked-habitat share and 30% largest-patch share. The corridor algorithm scores potential strips using those components. Regional development slows at scenario-dependent capacity. Manual construction remains available above that capacity.
 
-### Spatial Ecosystem Grid
+The five services are equally weighted. Tipping risk combines resilience deficit, pollution, warming, recent decline, variance across up to 18 preceding samples and fire risk. Species guilds use model abundance scores. The apex indicator uses a sevenfold bar scale for readability. The food web is conceptual. The planner uses rules and affordability checks. These mechanisms are designed for exploration and have no empirical calibration or validated predictive accuracy.
 
-The world is now represented as a living grid of habitat cells. Each cell can represent:
+## Source and verification
 
-* land
-* forest
-* water
-* wetland
-* industry
-* renewable energy
-* restored native habitat
+The editable JavaScript, CSS, template, fonts, tests and experiment files are in [src/](src/). Run the commands below from the repository root.
 
-Each cell has its own local values for:
+| Files | Role |
+|---|---|
+| template.html, style.css, fonts/ | Template, responsive layout and embedded DM Sans subsets under the included SIL Open Font License |
+| terrain.js, engine.js | Landscapes, model, interventions, topology and snapshot validation |
+| forecast.js, charts.js | Paired runs, CSV export and charts |
+| flora.js, sprites.js, landscape.js, art.js | Original pixel artwork and animation |
+| app.js, lab.js, map.js | Controls, comparisons, persistence, input, rendering and clock |
+| build.py | Standard-library single-file assembler |
+| engine.test.js, forecast.test.js, browser.test.js | Determinism, state invariants, comparisons and browser interactions |
+| example.js, comparison.csv | Reproducible experiment and raw outputs |
+| verification.txt, SHA256SUMS | Recorded checks and file hashes |
 
-* health
-* heat
-* pollution
-* moisture
-* age
+Rebuild and check the model with Python 3 and a recent Node.js release.
 
-This makes the simulation feel more like an ecosystem rather than a static counter display.
-
----
-
-### Canvas Paint Tools
-
-Users can directly interact with the world by clicking on the canvas.
-
-Available tools:
-
-* **Trees** — plant forest cells
-* **Wetland** — add water-filtering wetland cells
-* **Factory** — add industrial pressure
-* **Solar/Wind** — add renewable energy
-* **Cleanup** — reduce pollution and deploy cleanup drones
-* **Restore** — add native restored habitat
-
-This turns the simulation into a hands-on restoration sandbox.
-
----
-
-### AI Eco-Planner
-
-The **AI Eco-Planner** analyses the current ecosystem state and automatically chooses a high-impact intervention.
-
-It considers factors such as:
-
-* air quality
-* water quality
-* pollution load
-* biodiversity
-* invasive species pressure
-* temperature anomaly
-* drought pressure
-* ecosystem resilience
-
-Depending on the system state, it may recommend or perform actions such as:
-
-* adding wetlands
-* deploying cleanup drones
-* adding renewables
-* rewilding
-* creating green corridors
-
----
-
-### Species Guilds and Food Web
-
-The simulation now tracks multiple species groups:
-
-* fish
-* birds
-* pollinators
-* amphibians
-* apex fauna
-
-These groups respond to environmental conditions. For example:
-
-* fish decline when water quality falls or algae blooms rise
-* pollinators benefit from restored native habitats
-* amphibians depend heavily on clean water and wetlands
-* birds respond to forest cover and biodiversity
-* apex fauna improve when the broader food web is healthier
-
-A live food-web chart visualises the relationships between plants, pollinators, fish, birds, and apex fauna.
-
----
-
-### Ecosystem Services Dashboard
-
-The project includes a live ecosystem-services dashboard that tracks:
-
-* **carbon storage**
-* **flood protection**
-* **food support**
-* **cooling effect**
-* **pollination support**
-
-These combine into an overall **services index**, helping users understand how ecosystem health translates into practical benefits.
-
----
-
-### Planetary-Boundary Style Pressure Meters
-
-The simulator includes pressure meters inspired by planetary-boundary thinking.
-
-Tracked pressures include:
-
-* climate pressure
-* biosphere pressure
-* freshwater pressure
-* novel entities / pollution pressure
-* land-system pressure
-
-These are not scientific measurements. They are simplified educational indicators designed to help users think about linked ecological risks.
-
----
-
-### Tipping-Risk Early Warning
-
-The simulation includes an early-warning system that estimates ecosystem tipping risk from:
-
-* falling resilience
-* pollution load
-* climate stress
-* recovery lag
-* instability in recent trends
-
-When risk becomes high, the world displays warning states and the adaptive advisor recommends urgent interventions.
-
----
-
-### Policy Levers
-
-Users can enable or disable policy-style interventions:
-
-* **Factory filters** — reduces pollution from factories
-* **Carbon price** — slows factory expansion and reduces emissions pressure
-* **Protected habitat** — improves biodiversity recovery
-* **Citizen science mode** — increases restoration budget and improves long-term monitoring support
-
----
-
-### Climate and Ecological Events
-
-The simulation can trigger random or manual events, including:
-
-* drought
-* heavy rain
-* storm surge
-* heatwave
-* algae bloom
-* invasive species pressure
-* wildlife disease
-* community restoration day
-* restoration funding grant
-
-A compound **Stress Test** can trigger multiple shocks in sequence.
-
----
-
-### Missions System
-
-The project includes restoration missions to give users goals:
-
-* keep air quality above 70%
-* restore water quality above 75%
-* reach biodiversity of 80%
-* build 5 wetlands
-* reduce pollution below 25%
-* raise resilience above 80%
-
-Mission progress updates live as the simulation runs.
-
----
-
-### Export and Import Snapshots
-
-Users can export the current simulation state as JSON and import it later.
-
-This makes it possible to:
-
-* save experiments
-* compare scenarios
-* share ecosystem states
-* restart from custom worlds
-
----
-
-## How to Run
-
-No installation is required.
-
-1. Download or copy the HTML file.
-2. Save it as `index.html`.
-3. Open it in any modern web browser.
-
-That is it.
-
-```bash
-open index.html
+```sh
+python3 build.py
+node src/engine.test.js
+node src/forecast.test.js
+node src/forecast.test.js --mock
+node src/example.js
 ```
 
-Or just double-click the file.
+The optional browser tests require Playwright and Chromium. Installing these test dependencies requires internet access. The built app itself runs offline.
 
----
-
-## Recommended File Structure
-
-For a simple GitHub project:
-
-```text
-Virtual-Eco-World/
-├── index.html
-├── README.md
-└── LICENSE
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+node src/browser.test.js
 ```
 
-Because the project is currently a self-contained single-file app, no package manager or bundler is needed.
+To test against an existing browser, set the CHROMIUM_PATH environment variable to its executable. Testing here used Node 24.24.0, Playwright 1.62.1 and headless Chromium 141 with offline browser contexts. Mobile tests emulate touch and screen size in Chromium. The suite does not establish compatibility with every browser or physical device. Legacy import was tested against a reconstructed v2 snapshot.
 
----
+On Linux, run `sha256sum -c SHA256SUMS` before editing or rebuilding. The builder updates both root HTML files. Pass an output path to write one custom file instead.
 
-## Controls
 
-### Basic Controls
+## Classroom activity
 
-| Control         | Effect                                |
-| --------------- | ------------------------------------- |
-| Trees + / −     | Increase or reduce forest cover       |
-| Factories + / − | Add or remove industrial pressure     |
-| Fish + / −      | Increase or reduce fish population    |
-| Speed           | Cycle simulation speed                |
-| Pause           | Pause or resume the simulation        |
-| Event           | Trigger a random event                |
-| Reset           | Reset the world to its starting state |
+Start a balanced world and record the seed. Switch to industrial pressure, observe the first five years and save a snapshot. Compare wetlands, energy transition and a wildlife sanctuary against that snapshot. Which option improves water quality most? Does the same option work best for resilience after a shared shock? Try a second seed to see how much the answer depends on initial conditions.
 
-### Canvas Tools
+## Licence
 
-| Tool       | Effect                                                 |
-| ---------- | ------------------------------------------------------ |
-| Trees      | Paint forest cells                                     |
-| Wetland    | Paint wetlands that improve water and flood resilience |
-| Factory    | Paint industrial cells that increase pollution         |
-| Solar/Wind | Paint renewable-energy cells                           |
-| Cleanup    | Reduce local pollution and add cleanup capacity        |
-| Restore    | Add native restored habitat                            |
-
-### Strategy Buttons
-
-| Button         | Effect                                                         |
-| -------------- | -------------------------------------------------------------- |
-| Green Corridor | Connects habitats and improves biodiversity movement           |
-| Rewild         | Boosts biodiversity, native richness, and ecosystem resilience |
-| AI Eco-Planner | Automatically chooses a useful intervention                    |
-| Stress Test    | Runs a compound climate/ecological stress sequence             |
-| Export         | Saves the current world state as JSON                          |
-| Import         | Restores a world state from JSON                               |
-
----
-
-## Simulation Concepts
-
-This project uses simplified, research-inspired environmental ideas. It is not a scientifically calibrated model, but it demonstrates important ecological relationships such as:
-
-* factories increase pollution and emissions pressure
-* trees improve carbon storage, air quality, cooling, and habitat
-* wetlands improve water quality, soil moisture, and flood buffering
-* biodiversity improves resilience
-* habitat connectivity supports species recovery
-* pollution and heat can reduce water quality and species abundance
-* climate shocks can push ecosystems toward fragile or crisis states
-* restoration is more effective when multiple interventions are combined
-
----
-
-## Educational Use
-
-Teachers, students, and hobbyists can use this project to explore questions such as:
-
-* What happens when industry grows faster than restoration?
-* Do wetlands help ecosystems recover from storms?
-* How does biodiversity affect resilience?
-* What happens when climate stress and pollution happen together?
-* Are renewables enough without habitat restoration?
-* How do connected habitats change species recovery?
-
-Suggested classroom activity:
-
-1. Start with the balanced scenario.
-2. Run the simulation for several years.
-3. Switch to industrial pressure.
-4. Record how air, water, biodiversity, and resilience change.
-5. Use restoration tools to recover the ecosystem.
-6. Compare which interventions worked fastest.
-
----
-
-## Customisation Ideas
-
-You can extend the project by adding:
-
-* new species
-* weather seasons
-* map generation presets
-* custom difficulty levels
-* real chart libraries
-* save files using localStorage
-* sound effects
-* accessibility settings
-* mobile-first UI mode
-* educational popups
-* real-world datasets
-* multiplayer classroom challenges
-
----
-
-## Possible Future Roadmap
-
-* [ ] Add seasonal cycles
-* [ ] Add localStorage save slots
-* [ ] Add tutorial mode
-* [ ] Add more detailed food-web interactions
-* [ ] Add map seed generation
-* [ ] Add disaster timeline replay
-* [ ] Add accessibility settings
-* [ ] Add downloadable reports
-* [ ] Add CSV export for classroom experiments
-* [ ] Add real-world scenario presets
-* [ ] Add optional WebGL rendering mode
-
----
-
-## Technical Notes
-
-The project is built with:
-
-* HTML5
-* CSS3
-* JavaScript
-* Canvas 2D API
-
-It does not require:
-
-* npm
-* React
-* Vue
-* build tools
-* external libraries
-* server setup
-
-Everything runs locally in the browser.
-
----
-
-## Browser Support
-
-Recommended browsers:
-
-* Chrome
-* Edge
-* Firefox
-* Safari
-
-A modern browser with Canvas 2D support is required.
-
----
-
-## Disclaimer
-
-Virtual Eco-World is an educational and creative simulation. The values shown in the dashboard are simplified indicators, not real scientific measurements or environmental predictions.
-
-The goal is to help users understand relationships between pollution, restoration, biodiversity, resilience, and climate stress in an interactive way.
-
----
-
-## License
-
-This project can be released under the MIT License.
-
-```text
-MIT License
-
-Copyright (c) 2026
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files, to deal in the Software
-without restriction, including without limitation the rights to use, copy,
-modify, merge, publish, distribute, sublicense, and/or sell copies of the
-Software, and to permit persons to whom the Software is furnished to do so,
-subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
----
-
-## Short Description
-
-**Virtual Eco-World** is a single-file browser-based ecological resilience simulator where users can add trees, factories, fish, wetlands, renewables, cleanup drones, and restoration zones to explore how ecosystems respond to pollution, climate stress, biodiversity loss, and nature-based solutions.
-
----
-
-## Suggested GitHub Topics
-
-```text
-ecosystem-simulation
-climate-simulation
-biodiversity
-canvas-game
-environmental-education
-nature-based-solutions
-javascript
-html5-canvas
-systems-thinking
-interactive-simulation
-```
+The project uses the [MIT licence](LICENSE). The bundled DM Sans subsets use the [SIL Open Font License](src/fonts/OFL.txt).
